@@ -1,0 +1,6 @@
+rule: Bad
+inputs: { a: number }
+config: {}
+compute:
+  - out: a + notAThing
+output: out

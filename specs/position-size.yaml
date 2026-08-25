@@ -1,0 +1,32 @@
+# The source of truth. Hand written. Reviewable by anyone who knows the rule.
+rule: PositionSize
+description: Units to buy when a signal fires.
+
+inputs:
+  accountEquity: number
+  riskFraction: number
+  entryPrice: number
+  stopPrice: number
+
+config:
+  maxPositionUnits: number
+  lotSize: number
+
+# Ordered. Each line becomes one const, in this order.
+compute:
+  - riskPerUnit: entryPrice - stopPrice
+  - riskAmount: accountEquity * riskFraction
+  - rawUnits: riskAmount / riskPerUnit
+  - clampedUnits: clamp(rawUnits, 0, maxPositionUnits)
+  - units: roundToLot(clampedUnits, lotSize)
+
+# Guards. Emitted as soon as everything they reference exists.
+require:
+  - expr: riskPerUnit > 0
+    message: riskPerUnit must be greater than zero
+
+# Hand written code is allowed to take over here, and nowhere else.
+extensionPoints:
+  - roundToLot
+
+output: units
